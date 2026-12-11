@@ -35,31 +35,33 @@ wss.on('connection', ws => {
     if (m.t === 'join' && !room) {
       const n = String(m.room || '');
       if (!ROOM.test(n)) return ws.send(JSON.stringify({ t: 'err', c: 'bad_room' }));
-      let r = rooms.get(n); if (!r) { r = new Map(); rooms.set(n, r); }
+      let r = rooms.get(n); if (!r) { r = new Map(); r.cfg = { d: 1 }; rooms.set(n, r); }
       if (r.size >= 8) return ws.send(JSON.stringify({ t: 'err', c: 'full' }));
       id = Math.random().toString(36).slice(2, 8) + (++nid).toString(36); room = n;
-      r.set(id, { ws, pres: {} });
-      ws.send(JSON.stringify({ t: 'welcome', peer: id, peers: [...r].filter(([k]) => k !== id).map(([k, v]) => ({ peer: k, presence: v.pres })) }));
+      r.set(id, { ws, pres: {} }); if (!r.host) r.host = id;
+      ws.send(JSON.stringify({ t: 'welcome', peer: id, host: r.host, cfg: r.cfg, peers: [...r].filter(([k]) => k !== id).map(([k, v]) => ({ peer: k, presence: v.pres })) }));
       bc(r, id, { t: 'joined', peer: id, presence: {} });
       return;
     }
     if (!room) return;
     const r = rooms.get(room); if (!r) return;
+    if (m.t === 'cfg') { if (id === r.host && Number.isInteger(m.d) && m.d >= 0 && m.d <= 3) { r.cfg = { d: m.d }; bc(r, null, { t: 'cfg', cfg: r.cfg }); } return; }
     if (m.t === 'pres' && m.patch && typeof m.patch === 'object') {
       const me = r.get(id), patch = {};
       for (const k of Object.keys(m.patch).slice(0, 24)) {
         if (!KEY.test(k)) continue; const v = m.patch[k];
         if (v === null) { delete me.pres[k]; patch[k] = null; }
-        else if (typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean') { me.pres[k] = v; patch[k] = v; }
+        else if (typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean') { const w = typeof v === 'string' ? v.slice(0, 24) : v; me.pres[k] = w; patch[k] = w; }
       }
       bc(r, id, { t: 'pres', peer: id, patch });
     } else if (m.t === 'ev' && TOPIC.test(String(m.topic))) {
+      if (m.data && m.data.t === 'chat' && String(m.data.m || '').length > 200) return;
       bc(r, id, { t: 'ev', peer: id, topic: m.topic, data: m.data });
     }
   });
   ws.on('close', () => {
     if (!room) return; const r = rooms.get(room); if (!r) return;
-    r.delete(id); bc(r, id, { t: 'left', peer: id }); if (!r.size) rooms.delete(room);
+    r.delete(id); if (r.host === id) { r.host = r.keys().next().value || null; if (r.host) bc(r, null, { t: 'host', peer: r.host }); } bc(r, id, { t: 'left', peer: id }); if (!r.size) rooms.delete(room);
   });
 });
 setInterval(() => wss.clients.forEach(w => { if (!w.alive) return w.terminate(); w.alive = false; w.ping(); }), 30000);

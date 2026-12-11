@@ -1,4 +1,15 @@
-{ "name": "haunted-house", "version": "1.0.0", "private": true,
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=18" },
-  "dependencies": { "ws": "^8.18.0" } }
+{
+  "name": "haunted-house",
+  "version": "4.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tools/nav-test.js && node tools/trap-test.js && node tools/integration-test.js && node tools/smoke-test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
