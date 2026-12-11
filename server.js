@@ -1,0 +1,66 @@
+// Máy chủ: phục vụ file game (thư mục public/) + relay WebSocket cho multiplayer tại /ws
+const http = require('http'), fs = require('fs'), path = require('path');
+const { WebSocketServer } = require('ws');
+const PORT = process.env.PORT || 3000;
+const PUB = path.join(__dirname, 'public');
+const AO = (process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon' };
+
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent((req.url || '/').split('?')[0]);
+  if (p === '/healthz') { res.writeHead(200); return res.end('ok'); }
+  if (p === '/') p = '/index.html';
+  const f = path.join(PUB, p);
+  if (!f.startsWith(PUB + path.sep)) { res.writeHead(403); return res.end(); }
+  fs.readFile(f, (e, d) => {
+    if (e) { res.writeHead(404); return res.end('Not found'); }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
+    res.end(d);
+  });
+});
+
+const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 8192, verifyClient: i => !AO.length || AO.includes(i.origin) });
+const rooms = new Map(); let nid = 0;
+const bc = (r, from, msg) => { const s = JSON.stringify(msg); for (const [k, v] of r) if (k !== from && v.ws.readyState === 1) v.ws.send(s); };
+const KEY = /^[A-Za-z_][A-Za-z0-9_]{0,15}$/, ROOM = /^[a-z0-9][a-z0-9_.-]{0,47}$/, TOPIC = /^[a-z][a-z0-9_.-]{0,47}$/;
+
+wss.on('connection', ws => {
+  ws.alive = true; ws.on('pong', () => { ws.alive = true; });
+  let room = null, id = null, tokens = 120, last = Date.now();
+  ws.on('message', raw => {
+    const now = Date.now(); tokens = Math.min(120, tokens + (now - last) / 1000 * 60); last = now;
+    if (--tokens < 0) return;
+    let m; try { m = JSON.parse(raw); } catch (e) { return; }
+    if (!m || typeof m !== 'object') return;
+    if (m.t === 'join' && !room) {
+      const n = String(m.room || '');
+      if (!ROOM.test(n)) return ws.send(JSON.stringify({ t: 'err', c: 'bad_room' }));
+      let r = rooms.get(n); if (!r) { r = new Map(); rooms.set(n, r); }
+      if (r.size >= 8) return ws.send(JSON.stringify({ t: 'err', c: 'full' }));
+      id = Math.random().toString(36).slice(2, 8) + (++nid).toString(36); room = n;
+      r.set(id, { ws, pres: {} });
+      ws.send(JSON.stringify({ t: 'welcome', peer: id, peers: [...r].filter(([k]) => k !== id).map(([k, v]) => ({ peer: k, presence: v.pres })) }));
+      bc(r, id, { t: 'joined', peer: id, presence: {} });
+      return;
+    }
+    if (!room) return;
+    const r = rooms.get(room); if (!r) return;
+    if (m.t === 'pres' && m.patch && typeof m.patch === 'object') {
+      const me = r.get(id), patch = {};
+      for (const k of Object.keys(m.patch).slice(0, 24)) {
+        if (!KEY.test(k)) continue; const v = m.patch[k];
+        if (v === null) { delete me.pres[k]; patch[k] = null; }
+        else if (typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean') { me.pres[k] = v; patch[k] = v; }
+      }
+      bc(r, id, { t: 'pres', peer: id, patch });
+    } else if (m.t === 'ev' && TOPIC.test(String(m.topic))) {
+      bc(r, id, { t: 'ev', peer: id, topic: m.topic, data: m.data });
+    }
+  });
+  ws.on('close', () => {
+    if (!room) return; const r = rooms.get(room); if (!r) return;
+    r.delete(id); bc(r, id, { t: 'left', peer: id }); if (!r.size) rooms.delete(room);
+  });
+});
+setInterval(() => wss.clients.forEach(w => { if (!w.alive) return w.terminate(); w.alive = false; w.ping(); }), 30000);
+server.listen(PORT, () => console.log('The Haunted House đang chạy tại cổng ' + PORT));
