@@ -2,17 +2,17 @@
 const fs = require('fs'), vm = require('vm');
 const src = fs.readFileSync(__dirname + '/../public/index.html', 'utf8');
 function fn(name) { const i = src.indexOf('function ' + name + '('); if (i < 0) throw Error('thiếu ' + name); let d = 0, k = src.indexOf('{', i); for (; k < src.length; k++) { if (src[k] === '{') d++; else if (src[k] === '}' && --d === 0) break; } return src.slice(i, k + 1); }
-const a = src.indexOf('const M=['), b = src.indexOf(';const OLD=[');
+const a = src.indexOf('/*MAPDATA*/'), b = src.indexOf('/*ENDMAPDATA*/');
 const ctx = vm.createContext({ Math, console });
-vm.runInContext(src.slice(a, b).replace('const M=', 'var M=') + ';', ctx);
-vm.runInContext(`var T=2,R=M.length,C=36,doors={},BAD={},T0=0,Gr={x:0,z:0,path:[],pause:0,yaw:0,s:'patrol'};
+vm.runInContext(src.slice(a, b).replace(/\bconst /g, 'var ') + ';var M=FL[1];', ctx);
+vm.runInContext(`var T=2,R=20,C=36,doors={},BAD={},T0=0,CF=1,SMAP={},Gr={x:0,z:0,f:1,y:0,path:[],pause:0,yaw:0,s:'patrol'};
 var ang=a=>Math.atan2(Math.sin(a),Math.cos(a)); function openDoor(d,v){d.target=v}
 for(let r=0;r<R;r++)for(let c=0;c<C;c++){const ch=M[r][c];if('DLG'.includes(ch))doors[r+','+c]={x:c*T+1,z:r*T+1,open:0,target:0,locked:ch!=='D',t:ch}}`, ctx);
-['solid', 'pass', 'bfs', 'nearestPass', 'unstick', 'follow'].forEach(n => vm.runInContext(fn(n), ctx));
+['solid', 'pass', 'bfs', 'nearestPass', 'unstick', 'follow', 'entY', 'initST'].forEach(n => vm.runInContext(fn(n), ctx)); vm.runInContext('initST()', ctx);
 const oldBfs = fn('bfs').replace(/if\(p\.length>1&&[^;]*;/, '').replace('function bfs(', 'function bfsOld(');
 vm.runInContext(oldBfs, ctx);
 let seed = 12345; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-const WP = ctx.WP.filter(w => !(w[0] === 53 && w[1] === 27)), dt = 1 / 30, G = ctx.Gr;
+const WP = ctx.WP.filter(w => w[2] === 1 && !w[3]), dt = 1 / 30, G = ctx.Gr;
 const stepDoors = () => { for (const k in ctx.doors) { const d = ctx.doors[k]; d.open += Math.sign(d.target - d.open) * Math.min(Math.abs(d.target - d.open), dt * 2.2); } };
 const openAll = () => { for (const k in ctx.doors) { const d = ctx.doors[k]; if (!d.locked) d.target = d.open = 1; } };
 const closeAll = () => { for (const k in ctx.doors) { const d = ctx.doors[k]; if (!d.locked) d.target = d.open = 0; } };
@@ -59,6 +59,6 @@ console.log('CHASE (mới):', chase('new'));
 closeAll(); openAll(); ctx.BAD = {}; ctx.T0 = 0; G.un = 0; G.sk = 0; G.pause = 0; G.wt = 0; G.wx = 0; G.wz = 0; G.s = 'patrol'; G.x = 9; G.z = 17;
 G.path = ctx.bfs(G.x, G.z, 61, 17); const before = G.path.length;
 for (let t = 0; t < 3; t += dt) { ctx.T0 += dt; ctx.follow(dt, 0); }
-console.log(`STUCK: phát hiện kẹt ${G.un} lần, ô bị tạm tránh: ${Object.keys(ctx.BAD).length}, đường đi tính lại: ${G.path.length > 0 ? 'có' : 'không'} (trước: ${before} điểm)`);
+console.log(`STUCK: phát hiện kẹt ${G.un} lần, ô bị tạm tránh: ${Object.keys(ctx.BAD).length}, đường cũ được xóa để AI tính lại: ${G.path.length === 0 ? 'có' : 'không'} (trước: ${before} điểm)`);
 if (!(G.un >= 1)) { console.error('NAV TEST: không phát hiện kẹt'); process.exit(1); }
 if (fail > 0) { console.error('NAV TEST: có chuyến thất bại'); process.exit(1); }
