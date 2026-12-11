@@ -1,19 +1,27 @@
-# The Haunted House — V4 complete
+# The Haunted House — V5 (nhà ma 3 tầng)
 Chạy cục bộ: `npm install && npm start` → http://localhost:3000   |   Kiểm thử: `npm test`
+
+## Bản đồ
+- **Tầng hầm (B):** phòng kho, phòng kỹ thuật, hành lang tối, phòng bí mật (vào bằng kệ sách), có cầu thang lên tầng 1 ở góc đông nam.
+- **Tầng 1:** phòng khách, bếp, phòng ngủ, nhà vệ sinh, hành lang, kho/phòng ăn, xưởng, hầm khóa (cầu chì), cổng chính ở đầu hành lang phía đông. Cầu thang xuống hầm (trong xưởng) và lên tầng 2 (góc tây nam phòng khách).
+- **Tầng 2:** 3 phòng ngủ, phòng làm việc, hành lang dài, kho, sảnh cầu thang, "ban công" (phòng góc đông nam), 1 lối tắt bí mật giữa hai phòng ngủ.
+- Điều khiển: E tương tác (cửa, công tắc đèn, kệ sách bí mật, chỗ trốn, nhặt đồ, giúp gỡ bẫy), Space thoát bẫy, R ném chai (hoặc đặt bẫy nếu bạn là bà lão).
+- Mục tiêu không đổi: tìm chìa khóa đồng (mở hầm khóa lấy cầu chì) và chìa khóa cổng, rồi mở cổng ra ngoài.
 
 ## Cấu trúc
 - `server.js` — phát file trong `public/` + relay WebSocket `/ws` (phòng ≤ 8 người, chủ phòng, độ khó, chống spam).
-- `public/index.html` — toàn bộ game. `public/room-shim.js` — kết nối WebSocket. `public/config.js` — địa chỉ server khi tách front-end.
-- `tools/` — các bài kiểm thử.
+- `public/index.html` — toàn bộ game (dữ liệu bản đồ nằm giữa `/*MAPDATA*/` và `/*ENDMAPDATA*/`). `public/room-shim.js` — kết nối WebSocket. `public/config.js` — địa chỉ server khi tách front-end.
+- `tools/` — kiểm thử: `nav-test` (điều hướng AI), `trap-test` (bẫy), `v5-test` (bản đồ, cầu thang, AI qua tầng), `integration-test` (server↔shim↔game, nhiều người chơi ảo), `smoke-test` (chạy nguyên script game).
 
 ## Cập nhật GitHub + Render
-1. Giải nén zip. Trong repo GitHub hiện có, xóa nội dung cũ (hoặc để nguyên) rồi **Add file → Upload files**, kéo toàn bộ nội dung thư mục `haunted-house` (gồm `server.js`, `package.json`, `public/`, `tools/`) vào, đặt tên commit và bấm Commit.
+1. Giải nén zip. Trong repo GitHub hiện có, **Add file → Upload files**, kéo toàn bộ nội dung thư mục `haunted-house` (gồm `server.js`, `package.json`, `public/`, `tools/`, README) vào, đặt tên commit và bấm Commit.
 2. Render tự deploy lại khi có commit (Build: `npm install`, Start: `npm start`). Nếu không, vào dịch vụ → Manual Deploy → Deploy latest commit.
 3. Mở link Render, tạo phòng và thử bằng 2 thiết bị. Lần mở đầu có thể chờ ~30 giây nếu gói miễn phí đang ngủ.
-4. GitHub Pages (tùy chọn): chép `public/*` vào thư mục `docs/`, sửa `window.HH_WS` trong `config.js` thành `wss://TÊN-APP.onrender.com/ws`, và đặt biến môi trường `ALLOWED_ORIGINS` trên Render.
+4. GitHub Pages (tùy chọn): chép `public/*` vào `docs/`, sửa `window.HH_WS` trong `config.js` thành `wss://TÊN-APP.onrender.com/ws`, và đặt biến môi trường `ALLOWED_ORIGINS` trên Render.
 
 ## Lỗi thường gặp
 - "Online không khả dụng": đang mở file HTML tải về. Hãy mở bằng link web.
 - "(mất kết nối)" trong chat: server Render đang ngủ hoặc mạng rớt; chờ rồi thử lại.
 - Không vào được phòng: sai mã (4 ký tự chữ thường/số) hoặc chủ phòng chưa tạo phòng.
+- Game giật trên điện thoại: vào Cài đặt, chọn đồ họa Very Low/Low và giới hạn 30 FPS. Game chỉ vẽ tầng hiện tại và các tầng liền kề.
 - Sau khi deploy, mọi người nên tải lại trang để dùng cùng một phiên bản.
