@@ -76,4 +76,11 @@ run('Đa tầng', () => {
   ok(R(c, "FS[0].doors['12,4'].secret") === true && R(c, "onF(0,()=>pass(12,4))") === 0, 'cửa bí mật ở tầng hầm: AI chưa biết, không đi qua');
   R(c, "FS[0].doors['12,4'].secret=0;FS[0].doors['12,4'].target=1;FS[0].doors['12,4'].open=1"); ok(!!R(c, "onF(0,()=>pass(12,4))") && !R(c, "onF(0,()=>solid(12,4))"), 'sau khi người chơi mở: cửa bí mật đi qua được');
 });
+run('Nhân vật 3D / viewer', () => {
+  const c = mk(); R(c, 'start()'); ok(R(c, '!!VM&&!!Gr.B&&!!Gr.B.jaw&&Gr.det.length>10'), 'bà lão dùng rig 3D mới (xương, hàm, chi tiết LOD) và người chơi có tay góc nhìn thứ nhất');
+  for (let i = 0; i < 300; i++) { R(c, 'keys.KeyW=1;upd(1/30)'); } R(c, 'oneAnim("door")'); for (let i = 0; i < 40; i++) R(c, 'upd(1/30)'); ok(R(c, 'Object.values(Gr.pose).every(Number.isFinite)'), 'sau 10 giây chơi: mọi khớp bà lão hợp lệ (không NaN), tay góc nhìn thứ nhất chạy animation mở cửa');
+  R(c, 'openViewer()'); ok(R(c, 'viewerOn') === 1, 'mở màn hình xem nhân vật 3D');
+  for (const k of ['granny', 'human']) { R(c, `vsel('${k}')`); for (const [a] of R(c, `VAN['${k}']`)) { R(c, `VA='${a}'`); for (let i = 0; i < 150; i++) R(c, 'vUpdate(1/60)'); } for (const e of ['neutral', 'scared', 'panic', 'surprised', 'angry', 'scream']) { R(c, `VE='${e}'`); for (let i = 0; i < 20; i++) R(c, 'vUpdate(1/60)'); } }
+  ok(R(c, 'Object.values(VCH.pose).every(Number.isFinite)'), 'xem nhân vật: toàn bộ animation và biểu cảm của cả 2 nhân vật chạy không lỗi'); R(c, 'closeViewer()'); ok(R(c, 'viewerOn') === 0, 'thoát màn hình xem nhân vật về menu');
+});
 console.log(bad ? `\n${bad} kiểm tra THẤT BẠI` : '\nSMOKE TEST ĐẠT'); process.exit(bad ? 1 : 0);
