@@ -1,4 +1,4 @@
-# The Haunted House — V5 (nhà ma 3 tầng)
+# The Haunted House — V6 (nhà ma 3 tầng, nhân vật 3D có khuôn mặt)
 Chạy cục bộ: `npm install && npm start` → http://localhost:3000   |   Kiểm thử: `npm test`
 
 ## Bản đồ
@@ -8,10 +8,16 @@ Chạy cục bộ: `npm install && npm start` → http://localhost:3000   |   Ki
 - Điều khiển: E tương tác (cửa, công tắc đèn, kệ sách bí mật, chỗ trốn, nhặt đồ, giúp gỡ bẫy), Space thoát bẫy, R ném chai (hoặc đặt bẫy nếu bạn là bà lão).
 - Mục tiêu không đổi: tìm chìa khóa đồng (mở hầm khóa lấy cầu chì) và chìa khóa cổng, rồi mở cổng ra ngoài.
 
+## Nhân vật 3D (V6)
+- Bà lão và người chơi khác là mô hình 3D tự dựng bằng hình học (khoảng 55 và 43 mesh), có xương, khuôn mặt (mắt, mi, lông mày, mũi, miệng/hàm, tai), biểu cảm và animation. Không có ảnh PNG/JPG nào trong game.
+- Menu chính → **Xem nhân vật 3D**: kéo để xoay nhiều góc, chọn animation và biểu cảm để kiểm tra từng nhân vật.
+- Trong game bạn thấy tay và đèn pin của chính mình (góc nhìn thứ nhất); người chơi khác thấy cả thân người của bạn.
+- Đồ họa Very Low/Low ẩn bớt chi tiết (ngón tay, tai, răng, tóc mai); nhân vật ở xa hơn 14 mét cũng tự ẩn chi tiết.
+
 ## Cấu trúc
 - `server.js` — phát file trong `public/` + relay WebSocket `/ws` (phòng ≤ 8 người, chủ phòng, độ khó, chống spam).
 - `public/index.html` — toàn bộ game (dữ liệu bản đồ nằm giữa `/*MAPDATA*/` và `/*ENDMAPDATA*/`). `public/room-shim.js` — kết nối WebSocket. `public/config.js` — địa chỉ server khi tách front-end.
-- `tools/` — kiểm thử: `nav-test` (điều hướng AI), `trap-test` (bẫy), `v5-test` (bản đồ, cầu thang, AI qua tầng), `integration-test` (server↔shim↔game, nhiều người chơi ảo), `smoke-test` (chạy nguyên script game).
+- `tools/` — kiểm thử: `nav-test` (điều hướng AI), `trap-test` (bẫy), `v5-test` (bản đồ, cầu thang, AI qua tầng), `integration-test` (server↔shim↔game, nhiều người chơi ảo), `v6-test` (nhân vật 3D, xương, animation, khuôn mặt, avatar multiplayer), `smoke-test` (chạy nguyên script game).
 
 ## Cập nhật GitHub + Render
 1. Giải nén zip. Trong repo GitHub hiện có, **Add file → Upload files**, kéo toàn bộ nội dung thư mục `haunted-house` (gồm `server.js`, `package.json`, `public/`, `tools/`, README) vào, đặt tên commit và bấm Commit.
