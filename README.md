@@ -1,4 +1,4 @@
-# The Haunted House — V6 (nhà ma 3 tầng, nhân vật 3D có khuôn mặt)
+# The Haunted House — V7 (nhà ma 3 tầng, nhân vật 3D, nội thất và đồ vật tương tác)
 Chạy cục bộ: `npm install && npm start` → http://localhost:3000   |   Kiểm thử: `npm test`
 
 ## Bản đồ
@@ -7,6 +7,13 @@ Chạy cục bộ: `npm install && npm start` → http://localhost:3000   |   Ki
 - **Tầng 2:** 3 phòng ngủ, phòng làm việc, hành lang dài, kho, sảnh cầu thang, "ban công" (phòng góc đông nam), 1 lối tắt bí mật giữa hai phòng ngủ.
 - Điều khiển: E tương tác (cửa, công tắc đèn, kệ sách bí mật, chỗ trốn, nhặt đồ, giúp gỡ bẫy), Space thoát bẫy, R ném chai (hoặc đặt bẫy nếu bạn là bà lão).
 - Mục tiêu không đổi: tìm chìa khóa đồng (mở hầm khóa lấy cầu chì) và chìa khóa cổng, rồi mở cổng ra ngoài.
+
+## Nội thất, đồ vật và túi đồ (V7)
+- Mỗi phòng có nội thất riêng (bếp: tủ lạnh, bếp, bồn rửa, quầy; phòng ăn: bàn ăn, tủ ly; phòng tắm: bồn tắm, toilet; xưởng: bàn thợ, kệ sắt; hầm: nồi hơi, máy phát điện, bảng điện, thùng, thùng phuy; phòng làm việc: giá sách, bàn, ghế sofa…), thảm và tranh riêng.
+- **E**: mở/đóng ngăn kéo, tủ, rương, cửa sổ, cửa; nhặt đồ; bật/tắt đèn; trốn tủ quần áo/gầm giường. Nút E trên điện thoại tự đổi nhãn theo thứ đang nhìn.
+- Đồ trong tủ/ngăn kéo/rương chỉ nhặt được khi đã mở. Rương ở phòng bí mật tầng hầm cần **chìa khóa bạc** (giấu đâu đó trong nhà).
+- **Túi đồ** (phím **I** hoặc nút **Túi**): chung cho cả phòng, tối đa 6 món thường (chìa khóa và cầu chì không tính). Phím **1–9** chọn món để cầm trên tay, **X** hoặc nút **Dùng** để sử dụng, **Q** đặt xuống.
+- Dùng: pin (nạp đèn pin), hộp thiếc (mở ra 2 pin), kìm (cắt bẫy cho mình hoặc đồng đội, hỏng sau 2 lần), bộ mở khóa (mở cửa hầm khóa thay cho chìa đồng — rất ồn), chai (ném đánh lạc hướng).
 
 ## Nhân vật 3D (V6)
 - Bà lão và người chơi khác là mô hình 3D tự dựng bằng hình học (khoảng 55 và 43 mesh), có xương, khuôn mặt (mắt, mi, lông mày, mũi, miệng/hàm, tai), biểu cảm và animation. Không có ảnh PNG/JPG nào trong game.
@@ -17,7 +24,7 @@ Chạy cục bộ: `npm install && npm start` → http://localhost:3000   |   Ki
 ## Cấu trúc
 - `server.js` — phát file trong `public/` + relay WebSocket `/ws` (phòng ≤ 8 người, chủ phòng, độ khó, chống spam).
 - `public/index.html` — toàn bộ game (dữ liệu bản đồ nằm giữa `/*MAPDATA*/` và `/*ENDMAPDATA*/`). `public/room-shim.js` — kết nối WebSocket. `public/config.js` — địa chỉ server khi tách front-end.
-- `tools/` — kiểm thử: `nav-test` (điều hướng AI), `trap-test` (bẫy), `v5-test` (bản đồ, cầu thang, AI qua tầng), `integration-test` (server↔shim↔game, nhiều người chơi ảo), `v6-test` (nhân vật 3D, xương, animation, khuôn mặt, avatar multiplayer), `smoke-test` (chạy nguyên script game).
+- `tools/` — kiểm thử: `nav-test` (điều hướng AI), `trap-test` (bẫy), `v5-test` (bản đồ, cầu thang, AI qua tầng), `integration-test` (server↔shim↔game, nhiều người chơi ảo), `v6-test` (nhân vật 3D, xương, animation, khuôn mặt, avatar multiplayer), `v7-item-model-test` (mô hình vật phẩm/nội thất, vị trí trên sàn/bàn/tủ/tay, draw call), `v7-test` (tủ/ngăn kéo/cửa sổ, trốn, túi đồ, dụng cụ, âm thanh-AI, va chạm, đa người chơi), `env.js` (môi trường chạy nguyên game trong Node), `smoke-test` (chạy nguyên script game).
 
 ## Cập nhật GitHub + Render
 1. Giải nén zip. Trong repo GitHub hiện có, **Add file → Upload files**, kéo toàn bộ nội dung thư mục `haunted-house` (gồm `server.js`, `package.json`, `public/`, `tools/`, README) vào, đặt tên commit và bấm Commit.
