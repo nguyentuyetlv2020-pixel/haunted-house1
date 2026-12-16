@@ -19,7 +19,7 @@ function mkTHREE() {
 }
 function mkCtx(qiv) {
   const THREE = mkTHREE(), ctx = vm.createContext({ Math, console, Date, Object, JSON, Set, Promise, setTimeout, clearTimeout, THREE, WebSocket: undefined });
-  vm.runInContext(`var T=2,R=20,C=36,qi=${qiv},T0=0,SMAP={},CF=1,hb=0,Gr={x:0,z:0,f:1,s:'patrol'},P={x:0,z:0,f:1},LP=P,RP={},scene={add(){}},ang=a=>Math.atan2(Math.sin(a),Math.cos(a));function nz(){} function tn(){}` + data + ';', ctx);
+  vm.runInContext(`var T=2,R=20,C=36,qi=${qiv},T0=0,SMAP={},CF=1,hb=0,Gr={x:0,z:0,f:1,s:'patrol'},P={x:0,z:0,f:1},LP=P,RP={},scene={add(){}},ang=a=>Math.atan2(Math.sin(a),Math.cos(a));function nz(){} function tn(){} function wardOpen(){} function setCharHeld(){} var ITK=['brass','gate','silver','fuse','bat','bottle','lockpick','pliers','tin'];` + data + ';', ctx);
   vm.runInContext(line('const Q=['), ctx); vm.runInContext(line('const CG=').replace(/^const /, 'var '), ctx);
   ['const cg=', 'const EX=', 'const gait='].forEach(p => vm.runInContext(line(p).replace(/^const /, 'var '), ctx));
   ['mkChar', 'legIK', 'charPose', 'exprFor', 'charTick', 'initST', 'entY', 'rpUpdate'].forEach(n => vm.runInContext(fn(n), ctx)); vm.runInContext('initST()', ctx);
@@ -118,7 +118,7 @@ class FakeWS { constructor() { const s = new E(); s.readyState = 1; s.ping = () 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function player(nm) {
   const ctx = mkCtx(3); ctx.WebSocket = FakeWS; ctx.location = { protocol: 'http:', host: 'x' }; ctx.document = { querySelectorAll: () => [] }; ctx.window = ctx; vm.runInContext(shim, ctx);
-  vm.runInContext(`var NET=null,NR=null,MYP,started=true,diff=1,wards=[],inv={},NM={},inter=[],doors={},traps=[],TID=0,FG=[{add(){}},{add(){}},{add(){}}],FS=[0,1,2].map(()=>({doors:{},inter:[],wards:[]})),LS=[[0,0,1,0]],SWL=[],seen=new Set(),says=[],chats=[],sys=[],nt=0,nc=0,ended=null,E2={},AC={resume(){}};
+  vm.runInContext(`var SEL=null,NET=null,NR=null,MYP,started=true,diff=1,wards=[],inv={},NM={},inter=[],doors={},traps=[],TID=0,FG=[{add(){}},{add(){}},{add(){}}],FS=[0,1,2].map(()=>({doors:{},inter:[],wards:[]})),LS=[[0,0,1,0]],SWL=[],seen=new Set(),says=[],chats=[],sys=[],nt=0,nc=0,ended=null,E2={},AC={resume(){}};
 P={x:0,z:0,f:1,yaw:0,hid:null,dead:0,out:0,trap:null,ep:0,light:1,bat:50,crouch:0};
 var $=id=>E2[id]=E2[id]||{style:{},classList:{add(){},remove(){},contains(){return false}},firstChild:{style:{}},textContent:'',value:''};
 function show(){} function aud(){} function say(m){says.push(m)} function invUI(){} function noiseL(){} function endGame(w){ended=w} function lose(){} function chatAdd(){} function chatSys(){} function start(){} function toMenu(){} function setSw(){} function rmItem(){} function trapEv(){} function chatIn(){}`, ctx);

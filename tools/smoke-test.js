@@ -56,7 +56,7 @@ run('Online chế độ bà lão', () => {
 run('Đa tầng', () => {
   const c = mk(); R(c, 'lose=function(){lostN=(typeof lostN==="undefined"?0:lostN)+1}'); R(c, 'start()');
   ok(R(c, 'FS.length') === 3 && R(c, 'FG.length') === 3 && R(c, 'P.f') === 1 && R(c, 'Gr.f') === 1, 'khởi tạo 3 tầng: người chơi và bà lão ở tầng 1');
-  let n = 0; for (let f = 0; f < 3; f++) n += R(c, `FS[${f}].inter.filter(o=>o.userData.k==='i').length`); ok(n === 13, 'vật phẩm đặt trên các tầng: ' + n + '/13 (cả hai chìa, pin, chai, cầu chì)');
+  let n = 0; for (let f = 0; f < 3; f++) n += R(c, `FS[${f}].inter.filter(o=>o.userData.k==='i').length`); ok(n === 19, 'vật phẩm đặt trên các tầng và trong tủ: ' + n + '/19 (3 chìa, cầu chì, pin, chai, hộp thiếc, kìm, rương bí mật 4 món)');
   ok(R(c, `LS.filter(a=>a[3]).length`) < R(c, 'LS.length'), 'một số phòng ở tầng hầm/tầng 2 tối sẵn (đèn tắt), cần công tắc');
   R(c, 'setSw(5,1,1)'); ok(R(c, 'LS[SWL[5].li][3]') === 1, 'bật công tắc đèn (gọi trực tiếp) đổi trạng thái đèn');
   // leo lên tầng 2 bằng chính vòng lặp game
