@@ -14,14 +14,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function player(nm) {
   const ctx = vm.createContext({ console, setTimeout, clearTimeout, Math, Date, Object, JSON, Set, WebSocket: FakeWS, location: { protocol: 'http:', host: 'x' }, document: { querySelectorAll: () => [] } }); ctx.window = ctx;
   vm.runInContext(shim, ctx);
-  vm.runInContext(`var SEL=null,ITK=['brass','gate','silver','fuse','bat','bottle','lockpick','pliers','tin'],ITM=[],OBJ=[],NET=null,NR=null,RP={},MYP,started=false,startCalls=0,menuCalls=0,diff=1,wards=[],inv={brass:0,gate:0,fuse:0,bat:0,bottle:0},NM={},inter=[],doors={},traps=[],TID=0,TG=null,FG=[{add(){}},{add(){}},{add(){}}],FS=[0,1,2].map(()=>({doors:{},inter:[],wards:[]})),LS=[[0,0,1,0],[0,0,1,1]],SWL=[{m:{material:{color:{setHex(){}}}},li:0,x:0,z:0,f:1}],seen=new Set(),cc=0,says=[],chats=[],sys=[],T0=0,mob=false,nt=0,nc=0,ended=null,E={},AC={resume(){}},scene={add(){},remove(){}},T=2,
+  vm.runInContext(`var QUEST=['brass','gate','silver','fuse'],T0=0,SEL=null,ITK=['brass','gate','silver','fuse','bat','bottle','lockpick','pliers','tin'],ITM=[],OBJ=[],NET=null,NR=null,RP={},MYP,started=false,startCalls=0,menuCalls=0,diff=1,wards=[],inv={brass:0,gate:0,fuse:0,bat:0,bottle:0},NM={},inter=[],doors={},traps=[],TID=0,TG=null,FG=[{add(){}},{add(){}},{add(){}}],FS=[0,1,2].map(()=>({doors:{},inter:[],wards:[]})),LS=[[0,0,1,0],[0,0,1,1]],SWL=[{m:{material:{color:{setHex(){}}}},li:0,x:0,z:0,f:1}],seen=new Set(),cc=0,says=[],chats=[],sys=[],T0=0,mob=false,nt=0,nc=0,ended=null,E={},AC={resume(){}},scene={add(){},remove(){}},T=2,
 Gr={x:0,z:0,f:1,s:'patrol'},P={x:0,z:0,f:1,yaw:0,hid:null,dead:0,out:0,trap:null,ep:0,light:1,bat:50,crouch:0};
 var $=id=>E[id]=E[id]||{style:{},classList:{add(){},remove(){},contains(){return false}},firstChild:{style:{}},textContent:'',value:''};
 class O{constructor(){this.position={set(){}};this.rotation={x:0,y:0,z:0}}add(){}} var THREE=new Proxy({},{get:()=>O});
-function show(){} function aud(){} function say(m){says.push(m)} function nz(){} function tn(){} function invUI(){} function noiseL(){} function endGame(w){ended=w} function lose(){}
+function show(){} function aud(){} function say(m){says.push(m)} function nz(){} function tn(){} function invUI(){} function pickFx(){} function oneAnim(){} function sfx(){} function noiseL(){} function endGame(w){ended=w} function lose(){}
 function chatAdd(n,t,s){chats.push([n,t,s])} function chatSys(t){sys.push(t)} function start(){started=true;startCalls++} function toMenu(){menuCalls++}`, ctx);
   ['const DF=', 'const DM=', 'const TR=', 'const myName=', 'const ev=d=>', 'const PL=', 'const nearTrapped=', 'const trapSnd='].forEach(p => vm.runInContext(line(p).replace(/^const /, 'var '), ctx));
-  ['dInfo', 'selD', 'connect', 'onPeers', 'onEv', 'chatIn', 'chatSend', 'okTrap', 'addTrap', 'spring', 'trapMe', 'trapStep', 'trapPress', 'freeMe', 'assist', 'trapEv', 'netTick', 'setSw', 'rmItem', 'openDoor', 'noise'].forEach(n => vm.runInContext(fn(n), ctx));
+  ['dInfo', 'selD', 'connect', 'onPeers', 'onEv', 'chatIn', 'chatSend', 'okTrap', 'addTrap', 'spring', 'trapMe', 'trapStep', 'trapPress', 'freeMe', 'assist', 'trapEv', 'netTick', 'setSw', 'rmItem', 'openDoor', 'noise', 'takeItem', 'objState', 'applyObj'].forEach(n => vm.runInContext(fn(n), ctx));
   vm.runInContext(`$('on').value=${JSON.stringify(nm)}`, ctx);
   return { c: ctx, run: e => vm.runInContext(e, ctx), get: e => vm.runInContext(e, ctx) };
 }
@@ -62,7 +62,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if
   for (const p of [H, C, D]) p.run("FS[0].doors['12,4']={x:9,z:25,f:0,open:0,target:0,locked:false,secret:true,t:'X'};FS[1].doors['12,4']={x:9,z:25,f:1,open:0,target:0,locked:false,secret:false,t:'D'}");
   H.run("openDoor(FS[0].doors['12,4'],1,'p')"); await sleep(80);
   ok(C.get("FS[0].doors['12,4'].target") === 1 && C.get("FS[0].doors['12,4'].secret") === 0 && C.get("FS[1].doors['12,4'].target") === 0, 'mở cửa bí mật ở tầng hầm: đồng bộ đúng tầng, lộ bí mật cho mọi người, không ảnh hưởng cửa cùng tọa độ ở tầng 1');
-  for (const p of [H, D]) p.run("FS[2].inter.push({userData:{id:5,t:'bottle',m:{parent:null},h:{parent:null}}})");
+  for (const p of [H, D]) p.run("(()=>{const o={userData:{id:5,t:'bottle',f:2,m:{parent:null},h:null}};o.userData.h=o;FS[2].inter.push(o)})()");
   C.run("NR.emit('ev',{t:'i',id:5,f:2})"); await sleep(80); ok(D.get('FS[2].inter.length') === 0 && D.get('inv.bottle') === 1 && H.get('FS[2].inter.length') === 0, 'nhặt vật phẩm ở tầng 2: biến mất trên mọi máy, túi đồ chung được cập nhật');
   H.run("addTrap(++TID,31,17,2);ev({t:'tp',id:TID,x:31,z:17,f:2})"); await sleep(80); ok(C.get('traps[traps.length-1].f') === 2 && D.get('traps[traps.length-1].f') === 2, 'bẫy đặt ở tầng 2 xuất hiện đúng tầng trên mọi máy');
   C.run('P.x=31.2;P.z=17;P.f=1;netTick(1)'); await sleep(100); sync(H); H.run('P.x=-50;P.z=-50;P.f=1;trapStep(1/30)'); await sleep(60);

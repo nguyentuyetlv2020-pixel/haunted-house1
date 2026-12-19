@@ -6,7 +6,7 @@ function world() { const e = mkEnv({ rec: true }); const R = e.R; R('lose=functi
 const E1 = world(), R = E1.R;
 const frames = (n, e) => { for (let i = 0; i < n; i++) (e || E1).R('upd(1/30)'); };
 const target = (f, pred) => R(`(()=>{const h=FS[${f}].inter.find(o=>${pred});return h&&h.userData})()`);
-const act = (u, e) => { (e || E1).ctx.__t = u; (e || E1).R('act()'); };
+const act = (u, e) => { (e || E1).ctx.__t = u; (e || E1).R('act()'); frames(8, e); };
 // ---------- 1) ngôi nhà ----------
 const FLs = R('FL'), FM = R('FM'), ROOMS = R('ROOMS'), CELLAR = R('CELLAR');
 const bTiles = []; FLs.forEach((m, f) => m.forEach((row, r) => [...row].forEach((c, k) => { if (c === 'B') bTiles.push(f + ',' + r + ',' + k); })));
@@ -27,14 +27,14 @@ act(u0); frames(40); ok(R(`OBJ[${ct0.i}].o`) < .05 && R(`OBJ[${ct0.i}].tray.posi
 const cb0 = cts.find(c => c.kind === 'cab'); act(target(cb0.f, `o.userData.k==='ct'&&o.userData.i===${cb0.i}`)); frames(40); ok(R(`OBJ[${cb0.i}].doors.every(d=>Math.abs(d.pv.rotation.y)>1.5)`), 'tủ bếp/tủ đựng đồ: hai cánh cửa mở ra (xoay bản lề > 85°)'); act(target(cb0.f, `o.userData.k==='ct'&&o.userData.i===${cb0.i}`)); frames(40);
 const w0 = wins[0]; act(target(w0.f, `o.userData.k==='ct'&&o.userData.i===${w0.i}`)); frames(40); ok(R(`OBJ[${w0.i}].o`) > .95 && R(`Math.abs(OBJ[${w0.i}].pv.rotation.y)`) > 1.3 && R('SF.includes("win")'), 'cửa sổ mở ra (cánh xoay > 75°) kèm âm thanh gió'); act(target(w0.f, `o.userData.k==='ct'&&o.userData.i===${w0.i}`)); frames(40);
 // trốn trong tủ quần áo và dưới giường
-for (const [bed, name] of [[false, 'tủ quần áo'], [true, 'gầm giường']]) { const wu = R(`(()=>{const w=FS[1].wards.find(w=>w.bed===${bed});return w.m.userData})()`); R('P.cd=0'); act(wu); const hidden = R('!!P.hid&&P.hid.bed===' + bed); frames(10); const dOpen = R(`FS[1].wards.find(w=>w.bed===${bed}).o`); frames(30); const dBack = R(`FS[1].wards.find(w=>w.bed===${bed}).o`); R('P.cd=0'); act(wu); frames(5); ok(hidden && R('P.hid') === null && (bed || dOpen > .3) && (bed || dBack < .3), `${name}: trốn vào được${bed ? '' : ` (cánh tủ mở ${dOpen.toFixed(2)} rồi đóng lại ${dBack.toFixed(2)})`}, bấm E để thoát`); }
+for (const [bed, name] of [[false, 'tủ quần áo'], [true, 'gầm giường']]) { const wu = R(`(()=>{const w=FS[1].wards.find(w=>w.bed===${bed});return w.m.userData})()`); R('P.cd=0'); frames(10); E1.ctx.__t = wu; R('act()'); const hidden = R('!!P.hid&&P.hid.bed===' + bed); let mx = 0; for (let i = 0; i < 30; i++) { frames(1); mx = Math.max(mx, R(`FS[1].wards.find(w=>w.bed===${bed}).o`)); } const dBack = R(`FS[1].wards.find(w=>w.bed===${bed}).o`); R('P.cd=0'); frames(10); E1.ctx.__t = wu; R('act()'); frames(8); ok(hidden && R('P.hid') === null && (bed || mx > .8) && (bed || dBack < .05), `${name}: trốn vào được${bed ? '' : ` (cánh tủ mở tối đa ${mx.toFixed(2)} rồi đóng lại ${dBack.toFixed(2)})`}, bấm E để thoát`); }
 // ---------- 3) vật phẩm & túi đồ ----------
 const items = R('FS.flatMap(q=>q.inter).filter(o=>o.userData.k==="i").map(o=>o.userData)').length;
 ok(items === 19, `${items} vật phẩm trên 3 tầng; ${R('ITK.length')} loại: ${R('ITK').map(k => k + '×' + R(`FS.flatMap(q=>q.inter).filter(o=>o.userData.k==="i"&&o.userData.t==="${k}").length`)).join(', ')}`);
 ok(R('FS.flatMap(q=>q.inter).filter(o=>o.userData.k==="i"&&o.userData.off).length')>=4 && R('FS.flatMap(q=>q.inter).filter(o=>o.userData.k==="i"&&o.userData.off).every(o=>!!o.userData.ct)'), 'vật phẩm đặt trong tủ/ngăn kéo/rương đều ở trạng thái "chưa nhặt được" khi mới vào game');
 // nhặt một vật phẩm trong ngăn kéo sau khi mở
 const dw = R(`(()=>{const o=CT.find(c=>c.kind==='drawer'&&c.its.length&&!c.locked);return o?{i:o.i,f:o.f,id:o.its[0].id,t:o.its[0].t}:null})()`);
-R(`P.f=${dw.f};useFloor(${dw.f})`); const pickable = () => R(`inter.filter(o=>!o.userData.off).some(o=>o.userData.id===${JSON.stringify(dw.id)})`); const closedPickable = pickable(), closedOff = R(`FS[${dw.f}].inter.find(o=>o.userData.id===${JSON.stringify(dw.id)}).userData.off`);
+const dpos = R(`(()=>{const o=OBJ[${dw.i}];return [o.x,o.z]})()`); R(`P.f=${dw.f};useFloor(${dw.f});P.x=${dpos[0]};P.z=${dpos[1]}`); const pickable = () => R(`inter.filter(o=>!o.userData.off).some(o=>o.userData.id===${JSON.stringify(dw.id)})`); const closedPickable = pickable(), closedOff = R(`FS[${dw.f}].inter.find(o=>o.userData.id===${JSON.stringify(dw.id)}).userData.off`);
 act(target(dw.f, `o.userData.k==='ct'&&o.userData.i===${dw.i}`)); frames(40); const openPickable = pickable(); const before = R(`inv.${dw.t}||0`);
 ok(closedOff === true && closedPickable === false && openPickable === true, 'ngăn kéo ĐÓNG: vật phẩm bên trong không nằm trong danh sách có thể chọn (không nhặt xuyên được); sau khi MỞ: nhặt được');
 act(target(dw.f, `o.userData.k==='ct'&&o.userData.i===${dw.i}`)); frames(40); ok(R(`inter.filter(o=>!o.userData.off).some(o=>o.userData.id===${JSON.stringify(dw.id)})`) === false, 'đóng ngăn kéo lại: vật phẩm bên trong lại không nhặt được');
@@ -78,7 +78,7 @@ ok(inside === 0, `AI tuần tra 150 giây qua các tầng: 0 khung hình nằm t
   ok(!!C.R('started') && sig(H) === sig(C) && sig(H).split('|').length === 19 && H.R('OBJ.length') === C.R('OBJ.length'), 'hai máy cùng seed dựng CÙNG một ngôi nhà: 19 vật phẩm đúng vị trí/tầng, cùng số tủ/cửa sổ');
   const tk = async n => { for (let i = 0; i < n; i++) { H.R('upd(1/30)'); C.R('upd(1/30)'); await sleep(6); } await sleep(70); H.R('upd(1/30)'); C.R('upd(1/30)'); };
   const i0 = H.R(`CT.find(c=>c.kind==='drawer'&&c.its.length&&!c.locked).i`), f0 = H.R(`OBJ[${i0}].f`);
-  C.R(`P.f=${f0};useFloor(${f0})`); H.R(`P.f=${f0};useFloor(${f0})`); C.R(`setObj(${i0},1,1)`); await tk(30); ok(H.R(`OBJ[${i0}].tg`) === 1 && H.R(`OBJ[${i0}].o`) > .9, 'Chi mở ngăn kéo → máy Huy thấy ngăn kéo mở ra (đồng bộ trạng thái + animation)');
+  const cpos = H.R(`(()=>{const o=OBJ[${i0}];return [o.x,o.z]})()`); for (const e of [C, H]) e.R(`P.f=${f0};useFloor(${f0});P.x=${cpos[0]};P.z=${cpos[1]}`); C.R(`setObj(${i0},1,1)`); await tk(30); ok(H.R(`OBJ[${i0}].tg`) === 1 && H.R(`OBJ[${i0}].o`) > .9, 'Chi mở ngăn kéo → máy Huy thấy ngăn kéo mở ra (đồng bộ trạng thái + animation)');
   H.R(`setObj(${i0},0,1)`); C.R(`setObj(${i0},0,1)`); await tk(30); ok(H.R(`OBJ[${i0}].tg`) === 0 && C.R(`OBJ[${i0}].tg`) === 0 && C.R(`OBJ[${i0}].o`) < .1, 'hai người cùng đóng một ngăn kéo: hai máy cùng ở trạng thái đóng');
   H.R(`setObj(${i0},1,1)`); C.R(`setObj(${i0},1,1)`); await tk(20); ok(H.R(`OBJ[${i0}].tg`) === 1 && C.R(`OBJ[${i0}].tg`) === 1, 'hai người cùng mở một ngăn kéo: không lệch trạng thái');
   const it = H.R(`(()=>{const u=OBJ[${i0}].its[0];return {id:u.id,t:u.t}})()`), idq = JSON.stringify(it.id); H.R(`inv=newInv();inv.${it.t}=0`);

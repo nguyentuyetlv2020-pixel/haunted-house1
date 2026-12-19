@@ -7,7 +7,7 @@ const data = html.slice(html.indexOf('/*MAPDATA*/'), html.indexOf('/*ENDMAPDATA*
 const ctx = vm.createContext({ Math, console }); const run = e => vm.runInContext(e, ctx);
 run(`var T=2,H=3,R=20,C=36,T0=0,BAD={},SMAP={},CF=1,doors={},inter=[],wards=[],FS=[],Gr={x:0,z:0,f:1,y:0,path:[],pause:0,yaw:0,s:'patrol'};var ang=a=>Math.atan2(Math.sin(a),Math.cos(a));` + data + `;var M=FL[1];function openDoor(d,v){d.target=v}
 for(let f=0;f<FLN;f++){FS[f]={doors:{},inter:[],wards:[]};for(let r=0;r<R;r++)for(let c=0;c<C;c++){const ch=FL[f][r][c];if('DLGX'.includes(ch))FS[f].doors[r+','+c]={x:c*T+1,z:r*T+1,f,open:0,target:0,locked:ch==='L'||ch==='G',secret:ch==='X',t:ch}}}`);
-run(line('const onF=').replace(/^const /, 'var ') + '\n' + line('const blocked=').replace(/^const /, 'var '));
+run(line('const onF=').replace(/^const /, 'var ')); run('var COLS={}'); run(fn('blocked'));
 ['useFloor', 'initST', 'entY', 'route', 'wpOK', 'solid', 'pass', 'los', 'bfs', 'nearestPass', 'unstick', 'follow'].forEach(n => run(fn(n))); run('initST();useFloor(1)');
 let bad = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) { bad++; process.exitCode = 1; } };
 const FL = run('FL'), ST = run('ST'), WP = run('WP'), LS0 = run('LS0'), SW = run('SW'), ROOMS = run('ROOMS'), CELLAR = run('CELLAR'), FH = run('FH'), T = 2;
