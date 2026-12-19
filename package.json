@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node tools/nav-test.js && node tools/trap-test.js && node tools/v5-test.js && node tools/v6-test.js && node tools/v7-item-model-test.js && node tools/v7-test.js && node tools/integration-test.js && node tools/smoke-test.js"
+    "test": "node tools/nav-test.js && node tools/trap-test.js && node tools/v5-test.js && node tools/v6-test.js && node tools/v7-item-model-test.js && node tools/v7-test.js && node tools/v7-fix-test.js && node tools/integration-test.js && node tools/smoke-test.js"
   },
   "engines": {
     "node": ">=18"
