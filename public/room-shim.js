@@ -4,7 +4,7 @@
   const URL_WS = window.HH_WS || ((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
   function join(name) {
     return new Promise((resolve, reject) => {
-      let hostP = null, cfgv = null, cl = [], ws, me = null, peers = new Map(), hs = {}, pl = [], pres = {}, pend = {}, st = null,
+      let worldv = null, capL = [], endL = [], hostP = null, cfgv = null, cl = [], ws, me = null, peers = new Map(), hs = {}, pl = [], pres = {}, pend = {}, st = null,
         dead = false, joined = false, tries = 0, fl = { j: [], l: [], u: [] }, ft = null;
       const list = () => [...peers.values()];
       const mk = (id, p, isMe) => ({ peer: id, by: null, isMe, sameTab: isMe, kind: 'viewer', guest: false, presence: p || {}, updatedAt: Date.now() });
@@ -18,7 +18,7 @@
         ws.onmessage = e => {
           let m; try { m = JSON.parse(e.data); } catch (x) { return; }
           if (m.t === 'welcome') {
-            tries = 0; me = m.peer; hostP = m.host; cfgv = m.cfg; peers = new Map();
+            tries = 0; me = m.peer; hostP = m.host; cfgv = m.cfg; worldv = m.world; peers = new Map();
             const mp = mk(me, Object.assign({}, pres), true); peers.set(me, mp); note('j', mp);
             m.peers.forEach(p => { const q = mk(p.peer, p.presence, false); peers.set(p.peer, q); note('j', q); });
             if (Object.keys(pres).length) { pend = Object.assign({}, pres); flushPres(); }
@@ -30,13 +30,14 @@
             const p = Object.assign({}, o, { presence: np, updatedAt: Date.now() }); peers.set(m.peer, p); note('u', p);
           } else if (m.t === 'left') { const o = peers.get(m.peer); if (o) { peers.delete(m.peer); note('l', o); } }
           else if (m.t === 'ev') { (hs[m.topic] || []).slice().forEach(f => f({ peer: m.peer, by: null, isMe: false, sameTab: false, kind: 'viewer', guest: false, topic: m.topic, data: m.data })); }
-          else if (m.t === 'cfg') { cfgv = m.cfg; cl.slice().forEach(f => f(cfgv)); } else if (m.t === 'host') { hostP = m.peer; } else if (m.t === 'err' && !joined) { dead = true; reject({ code: 'not_permitted', message: m.c }); }
+          else if (m.t === 'cap') { worldv = Object.assign({ downed: [] }, worldv, { cap: m.d }); capL.slice().forEach(f => f(m.d)); } else if (m.t === 'capend') { worldv = Object.assign({ downed: [] }, worldv, { cap: null }); worldv.downed = (worldv.downed || []).filter(x => x.v !== m.d.v).concat([m.d]); endL.slice().forEach(f => f(m.d)); } else if (m.t === 'cfg') { cfgv = m.cfg; cl.slice().forEach(f => f(cfgv)); } else if (m.t === 'host') { hostP = m.peer; } else if (m.t === 'err' && !joined) { dead = true; reject({ code: 'not_permitted', message: m.c }); }
         };
         ws.onclose = () => { if (dead) return; if (!joined) { reject({ code: 'upstream_error', message: 'closed' }); return; } if (tries++ < 8) setTimeout(connect, Math.min(5000, 500 * tries)); };
         ws.onerror = () => {};
       }
       const api = {
         name,
+        world: () => worldv, cap(d) { send({ t: 'cap', d }); }, capEnd(d) { send({ t: 'capend', d }); }, wreset() { send({ t: 'wreset' }); }, onCap(f) { capL.push(f); }, onCapEnd(f) { endL.push(f); },
         host: () => hostP, cfg: () => cfgv, setCfg(d) { send({ t: 'cfg', d }); },
         onCfg(f) { cl.push(f); return () => { cl = cl.filter(x => x !== f); }; },
         emit(t, d) { send({ t: 'ev', topic: t, data: d }); return Promise.resolve(); },
