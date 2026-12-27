@@ -39,13 +39,23 @@ wss.on('connection', ws => {
       if (r.size >= 8) return ws.send(JSON.stringify({ t: 'err', c: 'full' }));
       id = Math.random().toString(36).slice(2, 8) + (++nid).toString(36); room = n;
       r.set(id, { ws, pres: {} }); if (!r.host) r.host = id;
-      ws.send(JSON.stringify({ t: 'welcome', peer: id, host: r.host, cfg: r.cfg, peers: [...r].filter(([k]) => k !== id).map(([k, v]) => ({ peer: k, presence: v.pres })) }));
+      ws.send(JSON.stringify({ t: 'welcome', peer: id, host: r.host, cfg: r.cfg, world: r.world || { cap: null, downed: [] }, peers: [...r].filter(([k]) => k !== id).map(([k, v]) => ({ peer: k, presence: v.pres })) }));
       bc(r, id, { t: 'joined', peer: id, presence: {} });
       return;
     }
     if (!room) return;
     const r = rooms.get(room); if (!r) return;
     if (m.t === 'cfg') { if (id === r.host && Number.isInteger(m.d) && m.d >= 0 && m.d <= 3) { r.cfg = { d: m.d }; bc(r, null, { t: 'cfg', cfg: r.cfg }); } return; }
+    if (m.t === 'cap' || m.t === 'capend' || m.t === 'wreset') {
+      if (id !== r.host) return;
+      if (m.t === 'wreset') { r.world = { cap: null, downed: [] }; r.capIds = new Set(); return; }
+      r.world = r.world || { cap: null, downed: [] };
+      const d = m.d; if (!d || typeof d !== 'object' || typeof d.id !== 'string' || d.id.length > 24) return;
+      const clean = {}; for (const k of Object.keys(d).slice(0, 16)) { const v = d[k]; if (typeof v === 'number' || (typeof v === 'string' && v.length <= 24)) clean[k] = v; }
+      if (m.t === 'cap') { r.capIds = r.capIds || new Set(); if (r.capIds.has(clean.id)) return; r.capIds.add(clean.id); clean.seq = (r.seq = (r.seq || 0) + 1); r.world.cap = clean; bc(r, null, { t: 'cap', d: clean }); }
+      else { r.world.cap = null; r.world.downed = r.world.downed.filter(x => x.v !== clean.v).concat([clean]).slice(-32); bc(r, null, { t: 'capend', d: clean }); }
+      return;
+    }
     if (m.t === 'pres' && m.patch && typeof m.patch === 'object') {
       const me = r.get(id), patch = {};
       for (const k of Object.keys(m.patch).slice(0, 24)) {
