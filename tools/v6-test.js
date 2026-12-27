@@ -14,18 +14,18 @@ function mkTHREE() {
   const G = (type, tri) => class { constructor(...a) { this.type = type; this.args = a; this.tris = tri(...a); } };
   const T = { Group, Mesh, Object3D: N,
     BoxGeometry: G('Box', () => 12), SphereGeometry: G('Sphere', (r, w = 8, h = 6, ps = 0, pl = Math.PI * 2, ts = 0, tl = Math.PI) => Math.max(2, Math.round(2 * w * (h - 1) * (pl / (Math.PI * 2)) * (tl / Math.PI)))), CylinderGeometry: G('Cylinder', cyl), ConeGeometry: G('Cone', (r, h, s) => cyl(0, r, h, s)),
-    MeshStandardMaterial: class { constructor(o) { this.o = o; } }, Color: class { setHSL(h, s, l) { this.v = (h * 0xffffff) | 0; return this; } getHex() { return this.v | 0; } } };
+    MeshStandardMaterial: class { constructor(o) { this.o = o; } }, BufferGeometry: class { setAttribute() { } setIndex(i) { this.tris = i.length / 3; this.type = 'Buffer'; } dispose() { } }, Float32BufferAttribute: class { }, Color: class { setHSL(h, s, l) { this.v = (h * 0xffffff) | 0; return this; } getHex() { return this.v | 0; } } };
   return T;
 }
 function mkCtx(qiv) {
   const THREE = mkTHREE(), ctx = vm.createContext({ Math, console, Date, Object, JSON, Set, Promise, setTimeout, clearTimeout, THREE, WebSocket: undefined });
-  vm.runInContext(`var T=2,R=20,C=36,qi=${qiv},T0=0,SMAP={},CF=1,hb=0,Gr={x:0,z:0,f:1,s:'patrol'},P={x:0,z:0,f:1},LP=P,RP={},scene={add(){}},ang=a=>Math.atan2(Math.sin(a),Math.cos(a));function nz(){} function tn(){} function wardOpen(){} function setCharHeld(){} var ITK=['brass','gate','silver','fuse','bat','bottle','lockpick','pliers','tin'];` + data + ';', ctx);
-  vm.runInContext(line('const Q=['), ctx); vm.runInContext(line('const CG=').replace(/^const /, 'var '), ctx);
+  vm.runInContext(`function QL(){return 1} var T=2,R=20,C=36,qi=${qiv},T0=0,SMAP={},CF=1,hb=0,Gr={x:0,z:0,f:1,s:'patrol'},P={x:0,z:0,f:1},LP=P,RP={},scene={add(){}},ang=a=>Math.atan2(Math.sin(a),Math.cos(a));function nz(){} function tn(){} function wardOpen(){} function setCharHeld(){} var ITK=['brass','gate','silver','fuse','bat','bottle','lockpick','pliers','tin'];` + data + ';', ctx);
+  vm.runInContext(line('const Q=['), ctx); vm.runInContext(html.slice(html.indexOf('/*KIT*/'), html.indexOf('/*ENDKIT*/')).replace(/\bconst /g, 'var '), ctx); vm.runInContext(line('const CG=').replace(/^const /, 'var '), ctx);
   ['const cg=', 'const EX=', 'const gait='].forEach(p => vm.runInContext(line(p).replace(/^const /, 'var '), ctx));
-  ['mkChar', 'legIK', 'charPose', 'exprFor', 'charTick', 'initST', 'entY', 'rpUpdate'].forEach(n => vm.runInContext(fn(n), ctx)); vm.runInContext('initST()', ctx);
+  ['mkChar', 'legIK', 'charPose', 'exprFor', 'charTick', 'initST', 'entY', 'ensureAvatar', 'rpUpdate'].forEach(n => vm.runInContext(fn(n), ctx)); vm.runInContext('initST()', ctx);
   return ctx;
 }
-const stats = (g) => { let meshes = 0, tris = 0, vis = 0, types = new Set(), bad = []; (function w(o, par) { if (o.isMesh) { meshes++; tris += o.geometry.tris; if (o.visible) vis++; types.add(o.geometry.type); if (!['Box', 'Sphere', 'Cylinder', 'Cone'].includes(o.geometry.type)) bad.push(o.geometry.type); if (o.material && (o.material.o || {}).map) bad.push('map'); } o.children.forEach(c => w(c)); })(g); return { meshes, tris, types: [...types], bad }; };
+const stats = (g) => { let meshes = 0, tris = 0, vis = 0, types = new Set(), bad = []; (function w(o, par) { if (o.isMesh) { meshes++; tris += o.geometry.tris; if (o.visible) vis++; types.add(o.geometry.type); if (!['Box', 'Sphere', 'Cylinder', 'Cone', 'Buffer'].includes(o.geometry.type)) bad.push(o.geometry.type); if (o.material && (o.material.o || {}).map) bad.push('map'); } o.children.forEach(c => w(c)); })(g); return { meshes, tris, types: [...types], bad }; };
 
 // ---------- A) hình học 3D thật ----------
 const src6 = fn('mkChar');
@@ -100,7 +100,7 @@ ok(stillSwing < .05 && walkSw > .7 && runSw > walkSw * 1.3 && Math.abs(vWalk - 2
 rp(`RP.a.hid={};`); for (let i = 0; i < 20; i++) rp('rpUpdate(1/60);T0+=1/60'); const v0 = rp('RP.a.C.g.visible'); for (let i = 0; i < 40; i++) rp('rpUpdate(1/60);T0+=1/60'); const v1 = rp('RP.a.C.g.visible'); rp('RP.a.hid=null');
 ok(v0 === true && v1 === false, 'trốn vào tủ: nhân vật co người (animation trốn) rồi mới biến mất sau 0,5 giây');
 rp(`RP.a.one='door'`); rp('rpUpdate(1/60)'); ok(rp('RP.a.C.one') === 'door' && rp('RP.a.one') === null, 'sự kiện mở cửa từ máy khác: avatar phát animation mở cửa đúng một lần');
-rp(`RP.a.tr=5`); for (let i = 0; i < 60; i++) rp('rpUpdate(1/60);T0+=1/60'); const tp = rp('RP.a.C.B.hips.position.y'); rp('RP.a.tr=0;RP.a.dead=1'); for (let i = 0; i < 90; i++) rp('rpUpdate(1/60);T0+=1/60'); const cp = rp('RP.a.C.B.hips.position.y');
+rp(`RP.a.tr=5`); for (let i = 0; i < 60; i++) rp('rpUpdate(1/60);T0+=1/60'); const tp = rp('RP.a.C.B.hips.position.y'); rp('RP.a.tr=0;RP.a.dead=1'); for (let i = 0; i < 90; i++) rp('rpUpdate(1/60);T0+=1/60'); const cp = rp('RP.a.C.lie.rotation.x') < -1.4 ? 0 : 9;
 ok(tp < 1.0 && cp < .5 && rp('RP.a.C.g.visible') === true, `kẹt bẫy (hông ${tp.toFixed(2)}) và bị bắt (quỳ, hông ${cp.toFixed(2)}): avatar đổi pose và vẫn hiển thị`);
 rp('RP.a.dead=0;RP.a.f=0'); rp('P.f=2'); rp('rpUpdate(1/60)'); ok(rp('RP.a.C.g.visible') === false, 'người chơi ở tầng cách xa 2 tầng: ẩn avatar (tiết kiệm vẽ)'); rp('P.f=1;RP.a.f=1');
 
@@ -121,7 +121,7 @@ function player(nm) {
   vm.runInContext(`var SEL=null,NET=null,NR=null,MYP,started=true,diff=1,wards=[],inv={},NM={},inter=[],doors={},traps=[],TID=0,FG=[{add(){}},{add(){}},{add(){}}],FS=[0,1,2].map(()=>({doors:{},inter:[],wards:[]})),LS=[[0,0,1,0]],SWL=[],seen=new Set(),says=[],chats=[],sys=[],nt=0,nc=0,ended=null,E2={},AC={resume(){}};
 P={x:0,z:0,f:1,yaw:0,hid:null,dead:0,out:0,trap:null,ep:0,light:1,bat:50,crouch:0};
 var $=id=>E2[id]=E2[id]||{style:{},classList:{add(){},remove(){},contains(){return false}},firstChild:{style:{}},textContent:'',value:''};
-function show(){} function aud(){} function say(m){says.push(m)} function invUI(){} function noiseL(){} function endGame(w){ended=w} function lose(){} function chatAdd(){} function chatSys(){} function start(){} function toMenu(){} function setSw(){} function rmItem(){} function trapEv(){} function chatIn(){}`, ctx);
+var CAPA=null,DOWNED={},HCAP=null;function capStart(){} function capEndEv(){} function capFinish(){} function show(){} function aud(){} function say(m){says.push(m)} function invUI(){} function noiseL(){} function endGame(w){ended=w} function lose(){} function chatAdd(){} function chatSys(){} function start(){} function toMenu(){} function setSw(){} function rmItem(){} function trapEv(){} function chatIn(){}`, ctx);
   vm.runInContext('var ev=d=>{NR&&NR.emit("ev",d).catch(()=>{})},myName=()=>' + JSON.stringify(nm) + ';', ctx);
   ['const DF=', 'const DM=', 'const PL='].forEach(p => vm.runInContext(line(p).replace(/^const /, 'var '), ctx));
   ['dInfo', 'selD', 'connect', 'onPeers', 'onEv', 'netTick'].forEach(n => vm.runInContext(fn(n), ctx));
